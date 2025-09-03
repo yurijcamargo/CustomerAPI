@@ -1,0 +1,22 @@
+# Stage 1: Build
+FROM gradle:8.10-jdk17 AS build
+WORKDIR /app
+
+# Copia todo o código para o container de build
+COPY . .
+
+# Roda o build do Gradle
+RUN gradle clean build -x test --no-daemon
+
+# Stage 2: Runtime
+FROM eclipse-temurin:17-jdk-alpine
+WORKDIR /app
+
+# Copia apenas o JAR gerado no stage de build
+COPY --from=build /app/build/libs/*.jar app.jar
+
+# Expõe a porta do serviço
+EXPOSE 8085
+
+# Comando para rodar a aplicação
+ENTRYPOINT ["java", "-jar", "app.jar"]
